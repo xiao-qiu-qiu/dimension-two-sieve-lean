@@ -1,0 +1,464 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{xcolor}
+\definecolor{blueink}{RGB}{20,61,93}
+\usepackage[colorlinks=true,linkcolor=blueink,citecolor=blueink,urlcolor=blueink,
+ pdftitle={A lower sieve in dimension two by charging exact single hits}]{hyperref}
+\urlstyle{same}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\csieve}{4.210}
+\newcommand{\rhosieve}{2\cdot10^{-5}}
+\begin{document}
+\begin{center}
+{\small\color{blueink}\scshape Research manuscript \quad / \quad Unconditional Lean 4.36.0 Formalization \quad / \quad 14 December 2026}\\[13pt]
+{\LARGE\bfseries A lower sieve in dimension two\\[3pt]
+by charging exact single hits}\\[9pt]
+{\large An integer certificate and an application to two-class coverings}
+\end{center}
+
+\begin{abstract}
+Under a two-sided dimension-two hypothesis and a weighted remainder
+estimate, we obtain a positive lower bound at level $z^{\csieve}$,
+where $z$ is the sifting cutoff. The method retains the contribution
+of points meeting exactly one local condition in a quadratic upper
+bound. Changing the square and repeating Buchstab's identity allows
+the resulting lower estimate to be used again on the single-hit
+sets. The computation uses integer enclosures. As an application,
+at most $k$ primes, with two arbitrary classes at each odd prime
+and one at $2$, cannot cover more than $O(k^{\csieve})$ consecutive
+integers. The same estimate applies to Martin's imaginary quadratic
+Jacobsthal function, uniformly in the field.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Verification status and attribution.}
+Theorem~\ref{main}, Corollary~\ref{app}, and the quadratic-field ideal covering bound (in fact established uniformly for \emph{all} quadratic number fields, both real and imaginary) have been unconditionally formalized in \textbf{Lean~4.36.0} (177 modules, 24,343 declarations, 6,611 theorems, zero \texttt{sorry}, zero custom axioms; transitive axioms strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The entire numerical certificate---1,080,000 fine-grid steps at $R=40{,}000$, 58,001 coarse points, and 34 rounds of 13,493 trial rows---is verified inside Lean's default kernel via \texttt{decide +kernel}, yielding $20{,}062{,}851/10^{12} > 1/50{,}000$. The 58,367-theorem exported closure passes standalone empty-environment \texttt{leanchecker --from-export} replay (Appendix~\ref{app:lean}).
+
+\smallskip
+\noindent
+This work was conducted through human--AI collaboration. The core mathematical proof, dual certificate construction, and Lean~4 formalization were developed \emph{primarily by AI systems} (GPT-6.3-Astra via Dots and Codex), over Mathlib and a single elementary Mertens lemma from the locked Goldbach proof repository (adapted from \texttt{PrimeNumberTheoremAnd} and \texttt{erdos-straus-lean}). Gemini~4~Neon (Antigravity) assisted with independent top-level statement and axiom auditing, offline verification packaging, manuscript editing, and the Chinese edition. The human author directed problem selection, workflow orchestration, independent verification, and academic integrity review, and assumes responsibility for the published results. External mathematical peer review remains open and welcome.
+
+
+\section{Statement}
+
+Consider a finite set with nonnegative real weights. For each prime
+$p<z$ specify an event $E_p$, and let $P(w)=\prod_{p<w}p$.
+For squarefree $d\mid P(z)$ write the total weight of
+$\bigcap_{p\mid d}E_p$ as
+\[
+ A_d=Xg(d)+r_d,\qquad g(d)=\prod_{p\mid d}g(p),\qquad X>0 .
+\]
+Here $A_1$ is the entire mass. Use the notation
+\[
+ V(w)=\prod_{p<w}(1-g(p)),\qquad
+ S(w)=\operatorname{mass}\Big(\bigcap_{p<w}E_p^{\,c}\Big),\qquad
+ \mathcal R(Y,w)=\sum_{\substack{d<Y\\d\mid P(w)}}3^{\omega(d)}|r_d|,
+\]
+where $\omega(d)$ counts distinct prime factors. For some fixed $B\ge2$
+we assume
+\begin{equation}
+ 0\le g(p)\le\min(B/p,1-1/B),\qquad
+ \sum_{p<w}g(p)\log p=2\log w+O_B(1)\quad (2\le w\le z).
+ \label{hyp}
+\end{equation}
+The implied constant is fixed for the family. All data other than
+these bounds may vary with $z$. Write
+$A=8e^{2\gamma}$ and $C=1/A$, with $\gamma$ Euler's constant.
+
+\begin{theorem}\label{main}
+Let $c=\csieve$ and $\rho=\rhosieve$. If \eqref{hyp} holds and
+$\mathcal R(z^c,z)=o(XV(z))$ as $z\to\infty$, then
+\[
+                    \liminf\frac{S(z)}{AXV(z)}\ge \rho .
+\]
+\end{theorem}
+
+\begin{corollary}\label{app}
+With at most $k\ge1$ distinct primes, at most two residues modulo each
+odd prime and at most one at $2$, the longest interval of consecutive
+integers completely covered has length $O(k^c)$. The implied constant
+is absolute.
+\end{corollary}
+
+For comparison, the Diamond--Halberstam--Richert (DHR) lower
+sieve function in dimension two has positive threshold
+$\beta_2=4.266450\ldots$; see \cite{DH,BB}. We compare with this
+specific function, not with an asserted optimum over all possible
+sieves. The assumption \eqref{hyp} supplies both upper and lower
+local density estimates, not just an upper sieve dimension.
+The proof of Theorem~\ref{main} below does not use numerical
+values of the DHR functions. The passage to Corollary~\ref{app}
+uses a strict margin in the exponent to absorb powers of logarithms.
+
+\section{Bounds that can be used on fibres}\label{sec:input}
+
+Signs and errors matter in the iteration. An upper bound $U(s)$ is
+understood to mean
+\[
+ S(w)\le AXV(w)(U(s)+o(1))+O(\mathcal R(Y,w)),\qquad Y=w^s,
+\]
+and a lower bound $L(s)$ reverses the inequality with the errors
+subtracted. The errors are uniform as $w\to\infty$ for $s$ in the
+specified compact ranges. Constants may depend on \eqref{hyp} and
+the fixed parameters of the construction. In particular, we need
+not assume that the remainder is small on an individual fibre.
+Bounds apply to an event $E_p$ as a new weighted set with parameter
+$Xg(p)$, omitting the index $p$ from the remaining primes. The new
+errors are $r_{pd}$ for $(p,d)=1$, and one prime deletion preserves
+\eqref{hyp} with a uniform constant. Zero-density primes may be omitted for upper bounds. For lower
+bounds at $Y\ge w$ restore them at cost at most
+$\sum_{p<w:g(p)=0}|r_p|$.
+Every use below involves only a fixed number of nested estimates.
+
+By partial summation in \eqref{hyp}, uniformly for $2\le a\le b\le z$,
+\[
+ \sum_{a\le p<b}g(p)=2\log\frac{\log b}{\log a}
+                         +O_B(1/\log a),\quad
+ \frac{V(a)}{V(b)}=\left(\frac{\log b}{\log a}\right)^2
+                        \big(1+O_B(1/\log a)\big).
+\]
+The second assertion uses $\sum_{p\ge a}g(p)^2=O_B(1/a)$.
+On intervals of $t=\log p/\log w$ bounded away from zero, both
+$g(p)$ and $h(p)=g(p)/(1-g(p))$ therefore give limiting measure
+$2\,\dd t/t$. Extend $h$ multiplicatively on squarefree numbers.
+
+\subsection{The concentration function of the square}
+
+For fixed $w$, let $\xi_p$ be independent Bernoulli variables of
+means $g(p)$, and put
+\[
+ H(R)=\sum_{\substack{d<R\\d\mid P(w)}}h(d),\qquad
+ Z_p=\frac{g(p)-\one_{E_p}}{1-g(p)},\qquad
+ G_R=\frac1{H(R)}\sum_{\substack{d<R\\d\mid P(w)}}\prod_{p\mid d} Z_p.
+\]
+Write $W_w(v)=V(w)H(w^{v/2})$ for $v>0$, zero otherwise.
+It equals the probability that
+$T_w=2\sum_{p<w}\xi_p\log p/\log w$ is strictly below $v$.
+Uniformly for $v$ in compact sets,
+\[
+ W_w(v)=q(v)/A+o(1),
+\]
+where $q$ is determined by
+\begin{equation}
+ q(v)=0\ (v\le0),\qquad q(v)=v^2\ (0\le v\le2),\qquad
+ (q(v)/v^2)'=-2q(v-2)/v^3\ (v>2).
+ \label{qeq}
+\end{equation}
+
+Indeed, for fixed real $t$ the Laplace transform tends to
+\[
+ \Phi(t)=\exp\left(2\int_0^2\frac{e^{-ty}-1}{y}\,\dd y\right).
+\]
+Take logarithms of the Bernoulli product and use \eqref{hyp} by
+partial summation. The quadratic error is
+$O_{B,t}((\log w)^{-2}\sum_p g(p)^2\log^2p)=o(1)$.
+The limiting probability law has no atom at zero since
+$\Phi(t)\sim e^{-2\gamma}/(4t^2)$ as $t\to+\infty$,
+by the standard integral for Euler's constant. For its distribution
+function $J$, differentiation of the transform gives
+$-\Phi'(t)=2\Phi(t)\int_0^2 e^{-ty}\,\dd y$. Thus multiplication of
+the probability measure by $v$ gives its convolution with
+$2\one_{[0,2]}\dd y$. In particular the law has a density on
+$(0,\infty)$, and $vJ'(v)=2(J(v)-J(v-2))$ there, with $J=0$
+on the negative axis. On $(0,2]$ this gives a constant times $v^2$;
+the large-$t$ asymptotic gives the constant $1/A$. Uniqueness
+on successive intervals proves \eqref{qeq}. Continuity of the
+limit gives uniform convergence of the distributions, also with
+the strict inequality. The same proof works along any sequence
+of data with the common constants in \eqref{hyp}. The exponential
+moment at $t=-1$ also passes to the limit, by the bound at $t=-2$.
+
+\subsection{A first upper bound}
+
+With $R=\sqrt Y$, the coefficient of
+$\prod_{p\mid e}\one_{E_p}$ in $G_R$ is
+\[
+ \lambda_e=\frac{\mu(e)}{H(R)}
+       \prod_{p\mid e}(1-g(p))^{-1}
+       \sum_{\substack{b<R/e,\ b\mid P(w)\\(b,e)=1}}h(b)
+ \quad(e\mid P(w),\ e<R).
+\]
+Its absolute value is at most one: in $H(R)$ retain all $ab$
+formed from the indicated $b$ and $a\mid e$.
+In the independent model, replacing $\one_{E_p}$ by $\xi_p$,
+the factors $Z_p$ have mean zero and second moment $h(p)$,
+so the expected square is $1/H(R)$. In the actual set, the weight
+sum of $G_R^2$ is $X/H(R)+O(\mathcal R(Y,w))$:
+each least common multiple $d$ of two indices is below $Y$ and
+arises at most $3^{\omega(d)}$ times. The same reasoning works for
+a square whose indicator coefficients are bounded by any fixed
+constant. Since $G_R=1$ on the sifted set, we have proved the
+admissible upper bound
+\begin{equation}
+                         U_0(s)=1/q(s)\qquad (s>0).
+                         \label{UB}
+\end{equation}
+
+\subsection{A lower bound, without a cutoff assumption at infinity}
+
+There is a corresponding lower bound for $s>1$:
+\begin{equation}
+ L_0(s)=C-\frac1{s^2}\int_s^\infty
+                        2v\big(U_0(v-1)-C\big)\,\dd v .
+ \label{LB}
+\end{equation}
+This can always be replaced by its positive part.
+To prove it, let $S_p(p)$ count the mass on $E_p$ avoiding all
+events with smaller prime index. Separate the first hit:
+\[
+ S(w)=A_1-\sum_{p<w}S_p(p),\qquad
+ XV(w)=X-X\sum_{p<w}g(p)V(p).
+\]
+On the fibre use the \emph{finite} square of the previous subsection
+at level $Y/p$ and cutoff $p$. Its main term is
+$Xg(p)V(p)/W_p(v_p-1)$ with $v_p=\log Y/\log p$.
+The errors total $O(\mathcal R(Y,w))$, since $p$ is the unique
+largest prime of $pd$ whenever $d\mid P(p)$. Consequently
+\[
+ S(w)\ge XV(w)-X\sum_{p<w}g(p)V(p)
+            \big(W_p(v_p-1)^{-1}-1\big)-O(\mathcal R(Y,w)).
+\]
+For bounded $v_p$ the uniform limit and partial summation give
+\eqref{LB} with the integral truncated at the same bound:
+$V(p)/V(w)\sim(v_p/s)^2$ and the limiting measure is
+$2\,\dd v_p/v_p$ in increasing order.
+
+For the tail, $\E e^{T_p}\ll_B1$ uniformly in $p$, by convexity
+of the exponential on $[0,2]$ and \eqref{hyp}. Hence
+$W_p(v_p-1)^{-1}-1\ll_B e^{-v_p}$ for large $v_p$.
+On $j\le v_p<j+1$ the total of $g(p)$ is bounded, by the
+partial summation estimate above (cut off the prime range at $2$
+if necessary). Also $V(p)/V(w)\ll_B (v_p/s)^2$.
+Thus the normalized tail tends to zero uniformly as the truncation
+tends to infinity. No estimate for a sieve remainder at a level
+larger than $Y$ was used.
+
+\subsection{Transfer between signs}
+
+More generally, for fixed $1<s\le b$ one may use the bounds
+\begin{equation}
+ \begin{aligned}
+ U_{\rm new}(s)&=\frac{b^2 U(b)-\int_s^b 2v L(v-1)\,\dd v}{s^2},\\
+ L_{\rm new}(s)&=\frac{b^2 L(b)-\int_s^b 2v U(v-1)\,\dd v}{s^2}.
+ \end{aligned}
+ \label{swap}
+\end{equation}
+Each line only requires the bounds occurring on its right side.
+Indeed, start sifting at $Y^{1/b}$, then subtract first hits up to
+$w=Y^{1/s}$ as above. Each fibre at level $Y/p$ has ratio $v_p-1$.
+On this compact range partial summation gives the integrals,
+and the largest prime again controls the remainders. Piecewise
+continuous functions with finitely many breakpoints suffice.
+The bounds may be combined by finite minima for the upper estimate
+or maxima for the lower. Also a bound at $s$ remains valid at larger
+$s'$ by applying it at the smaller level $w^s$; this justifies running
+minima and maxima on a fixed mesh.
+
+\subsection{Certified initial values}\label{sec:grid}
+
+The numerical inputs for \eqref{UB} and \eqref{LB} are
+\begin{equation}
+ \frac{39404593960898}{10^{15}}<C<
+ \frac{39404593960900}{10^{15}},
+ \qquad 30^2L_0(30)\ge 900 C-10^{-8}.
+ \label{base}
+\end{equation}
+For the first, let $H_n^{(1)}=\sum_{i=1}^n 1/i$ and
+$D_n=H_n^{(1)}-\log n-1/(2n)+1/(12n^2)$.
+Then $D_n-1/(120n^4)\le\gamma\le D_n$.
+Indeed, the differences at $n+1$ minus $n$, written as functions of
+$x=1/n$, vanish at zero and have respective derivatives
+$x^6(x^2+5x+5)/(30(1+x)^5)$ and $-x^4/(6(1+x)^3)$.
+Take $n=1024$, bracket $\log 2$ by
+$2\sum_{i=0}^{23}3^{-2i-1}/(2i+1)$ and this sum plus $3^{-48}$,
+and use Taylor polynomials for $\exp(-2\gamma)$ of orders 25 and 24.
+The rational operations are reproduced in \texttt{RConstant.py}.
+For the second estimate the limiting exponential moment is
+$\Phi(-1)=\exp(2\sum_{j\ge1}2^j/(j\,j!))< e^8$
+(sum five terms and bound the remainder by a geometric series).
+For $v\ge30$ we obtain $1-q(v-1)/A\le e^{9-v}$ by Markov's
+inequality. The integral from $30$ in \eqref{LB} is therefore at
+most $31/(4(e^{21}-1))<10^{-8}$, using $C<1/8$.
+
+For completeness we specify the enclosure of $q$. On the positive
+axis $0\le q(v)\le v^2$ and $0\le q'(v)\le 2v$, by \eqref{qeq}
+and monotonicity. For $v>2$,
+\[
+ q''(v)=2(q(v)-q(v-2))/v^2-2q'(v-2)/v,
+\]
+so $|q''|\le4$. The first derivative is continuous across $2$.
+On a mesh of width $1/R$ the error of linear interpolation is
+therefore at most $1/(2R^2)$. Hereafter in this paragraph take
+$R=200000$, $M=10^{18}$. Enclose
+$M q(i/R)/(i/R)^2$ between integers $l_i,r_i$, initialized to
+$M$ for $0\le i\le2R$ (right limit at zero).
+For $i\ge 2R$, $j=i-2R$, set
+\[
+ D_i=i^2(i+1)^2,\qquad
+ B_i(t)=(i+1)t_jj^2+i\,t_{j+1}(j+1)^2,\qquad
+ e_i=(2i+1)M/2 .
+\]
+Valid updates are
+\begin{equation}
+ l_{i+1}=l_i-\left\lceil\frac{B_i(r)+e_i}{D_i}\right\rceil,
+ \qquad
+ r_{i+1}=r_i-\left\lfloor\frac{[B_i(l)-e_i]_+}{D_i}\right\rfloor .
+ \label{grid}
+\end{equation}
+Indeed, integrate \eqref{qeq} using the linear interpolant of
+$q(v-2)$. With $x=Rv$, the weights for the two endpoints against
+$2\,\dd x/x^3$ on $[i,i+1]$ are $(i+1)/D_i$ and $i/D_i$,
+respectively. The interpolation error costs $e_i/D_i$ after
+rescaling. The positive part in the upper update is permitted
+since the integrand being subtracted is nonnegative.
+For the coarser grid, enclosures for $10^{12}q(i/R)$ follow by
+rounding $l_i i^2/(10^6R^2)$ down and $r_i i^2/(10^6R^2)$ up.
+
+\input{DualProof.tex}
+
+\section{Two-class coverings and ideal gaps}\label{sec:consequence}
+
+We explain the slack needed for the powers of logarithms.
+Theorem~\ref{main} remains true with $c$ replaced by
+$c'=c-\delta$ and $\rho$ by $\rho/2$, where
+$\delta=\min(\rho,.01)$. Indeed, put $Y=z^{c'}$ and $y=Y^{1/c}$.
+Apply the theorem at $y$ and then subtract the first hits at
+$y\le p<z$. In units $AXV(y)$ the loss by \eqref{UB} is at most
+\[
+ \left(\frac14+o(1)\right)\sum_{y\le p<z}g(p)+o(1)
+    =\tfrac12\log(c/c')+o(1)<\rho/2+o(1).
+\]
+Here $v_p-1\ge c'-1>2$, $q(2)=4$, and $V(p)\le V(y)$.
+The remainder estimate at $Y$ suffices since $p$ is again the
+largest prime in each modulus, and $V(y)\ge V(z)$.
+This proves the assertion with a strict saving in the level.
+
+\begin{proof}[Proof of Corollary~\ref{app}]
+Let $k$ be large, $m=\lceil k^c\rceil$, and $z=k(\log k)^3$.
+On any $m$ consecutive integers complete the constraints below
+$z$ to two distinct classes at every odd prime and one at $2$.
+Use counting measure, $X=m$, $g(p)=2/p$ for $p>2$, $g(2)=1/2$.
+The ordinary Mertens estimates give \eqref{hyp} and
+$V(z)\asymp(\log z)^{-2}$. By the Chinese remainder theorem
+$|r_d|\le 2^{\omega(d)}$; comparing $6^{\omega(d)}$ with the
+sixfold divisor function on squarefree integers gives
+\[
+ \mathcal R(z^{c'},z)\ll z^{c'}(1+\log z)^5
+                   =o\big(m/(\log z)^2\big).
+\]
+The last step uses $c'<c$, not equality.
+Thus $\gg m/(\log z)^2$ points survive the completed constraints.
+The remaining primes can remove at most
+$2k(1+m/z)=o(m/(\log z)^2)$ points. This proves the claim for
+large $k$. For any bounded $k$, inclusion--exclusion leaves
+at least $m3^{-k}-3^k$ points, enough after enlarging the
+constant.
+\end{proof}
+
+\paragraph{Martin's function.}
+Let $\mathcal O$ be the ring of integers of any imaginary quadratic
+field, and $\mathfrak a$ a nonzero integral ideal. As in
+\cite[Definition 3.1]{Martin}, take $\alpha\in\mathcal O$ with
+the restriction that $(2,\alpha)$ is not a split prime ideal if
+$(2)$ divides $\mathfrak a$. Write $j(\mathfrak a)$ for the
+least length ensuring that every closed real interval of that
+length contains an integer $n$ with
+$\mathfrak a+(\alpha+n)\mathcal O=\mathcal O$, for all such
+$\alpha$. Put $k=\omega(|\mathcal O/\mathfrak a|)$, counting
+\emph{rational} primes. Then
+\[
+                   j(\mathfrak a)\ll (1+k)^{\csieve}
+\]
+with an absolute constant. This compares with the exponent
+$4.27$ of \cite[Proposition 3.2]{Martin}.
+
+In fact a prime ideal dividing $\mathfrak a$ over $p$ forbids
+at most one integer residue modulo $p$, since the prime field
+embeds in its residue field. There are at most two such ideals.
+For both parities to be forbidden, $2$ must split, both prime
+ideals over $2$ must divide $\mathfrak a$, and the two residues
+of $\alpha$ in $\mathcal O/(2)\simeq\mathbb F_2^2$ must differ.
+Then $(2,\alpha)$ would be a split prime, which is excluded.
+Corollary~\ref{app} now applies, allowing one extra integer when
+passing from covered lengths to a guaranteed survivor in a closed
+interval. No constant depends on the discriminant.
+The result concerns local exclusions; it is not a theorem on gaps
+between actual twin primes.
+
+
+\appendix
+\begingroup\sloppy
+\section{Unconditional Lean 4.36.0 formalization}\label{app:lean}
+
+Theorem~\ref{main}, Corollary~\ref{app}, and Martin's ideal avoidance bound (uniformly across all quadratic number fields, real and imaginary) have been formalized unconditionally in Lean~4.36.0 over locked dependencies:
+\begin{itemize}
+\item Lean~4.36.0 release: \texttt{\scriptsize 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}
+\item Mathlib commit: \texttt{\scriptsize fc4f59e577feb1a4956671bc04ac18aaaf8cd842}
+\item Sole external non-Mathlib module: the elementary Mertens estimate \texttt{\footnotesize WeightedTorusJets.Mertens.prime\_log\_div\_bounded\_error} from the locked Goldbach proof repository (\texttt{\footnotesize CGandGameEngineLearner/goldbach-proofs}, commit \texttt{\scriptsize db8f5430ed530c5e27ef5c3cd4e66cd443203cff}; adapted from \texttt{PrimeNumberTheoremAnd} and \texttt{erdos-straus-lean}), independently rebuilt from Mathlib and verified to produce a byte-identical export. No Siegel theorem or analytic zero-free region is used anywhere in the proof.
+\end{itemize}
+
+\subsection*{Top-level exported declarations}
+
+All three exported theorems live in \texttt{src/Main.lean} under namespace \texttt{TwoSieve}:
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean declaration & Mathematical content \\
+\midrule
+\texttt{TwoSieve.lower\_sieve\_4210} & Uniform-$\varepsilon$ form of Theorem~\ref{main} at level $z^{421/100}$, $\rho=1/50000$, $A=8e^{2\gamma}$ \\
+\texttt{TwoSieve.two\_class\_cover\_4210} & Corollary~\ref{app}: $m \le C k^{421/100}$ (fully expanded in standard Mathlib types) \\
+\texttt{TwoSieve.martin\_4210} & Uniform $D(1+\omega(N\mathfrak{a}))^{421/100}$ bound for \emph{all} quadratic fields ($\operatorname{finrank}_\mathbb{Q} K = 2$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In \texttt{TwoSieve.martin\_4210}, the only project-defined predicate in the signature is \texttt{TwoSieve.Martin.Admissible} (\texttt{src/Ideal.lean}), which states precisely that if $(2)\mid\mathfrak{a}$ then there do not exist distinct primes $P\ne Q$ with $(2)=PQ$ and $(2,\alpha)=P$---the exact condition preventing both integer parities from being covered.
+
+\subsection*{Kernel-checked certificate, audit, and offline replay}
+
+Whereas the standalone C++ verification in Section~\ref{sec:certificate} uses $R=200{,}000$ and 11 rounds (reaching $21{,}828{,}000/10^{12}$), the Lean~4.36.0 proof uses a shared-weight certificate at $R=40{,}000$ (1,080,000 fine-grid steps, 58,001 coarse points, and 34 rounds comprising 454 groups and 13,493 trial rows), verified completely inside Lean's default kernel using \texttt{decide +kernel} (never \texttt{native\_decide}). At $u_{4210}=4.210$, the kernel proves $20{,}062{,}851/10^{12} > 1/50{,}000$ (margin $62{,}851/10^{12}$). An independent Python script also verified that all 58,001 intervals of the $R=200{,}000$ grid lie inside the $R=40{,}000$ coarse enclosures.
+
+A clean rebuild of all 177 modules (24,343 declarations, 6,611 theorems) confirmed zero \texttt{sorry}, zero custom axioms, and transitive axiom union strictly equal to $\{\text{\texttt{propext}},\,\text{\texttt{Classical.choice}},\,\text{\texttt{Quot.sound}}\}$. The exported closure passes standalone empty-environment \texttt{leanchecker --from-export} replay with \texttt{LEAN\_PATH} unset and \texttt{LEAN\_NUM\_THREADS=1} (single-core runtime $\approx 80$~minutes due to in-kernel grid reduction), returning \texttt{Lean default kernel accepts the solution} (exit code~0):
+\begin{itemize}
+\item Export \texttt{two-sieve-export.jsonl} (681,479,991 bytes, 58,367 theorem records) SHA-256:\\
+\texttt{\scriptsize 08f6eb19e688f73aa97382ff75a971dfc7da04c23625ee92702d1c39dfb78044}
+\item Offline bundle \texttt{TwoSieve-4.36.0-offline.zip} (142,626,913 bytes) SHA-256:\\
+\texttt{\scriptsize c44a4b8b0205a6d2ebc1b3e025a2a802a434cb509210b6b764f319822a80c821}
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{9}
+\bibitem{BB}
+A. R. Booker and T. D. Browning,
+\href{https://doi.org/10.19086/da.732}{Square-free values of reducible polynomials},
+\emph{Discrete Analysis} (2016), paper 8, 18 pp.
+\href{https://arxiv.org/src/1511.00601v2/anc/dhr.html}{Companion numerical tables},
+row $\kappa=2$.
+\bibitem{DH}
+H. G. Diamond and H. Halberstam, with an appendix by W. F. Galway,
+\href{https://doi.org/10.1017/CBO9780511542909}{A Higher-Dimensional Sieve Method},
+Cambridge Tracts in Mathematics 177, Cambridge University Press, 2008.
+\bibitem{Martin}
+D. E. Martin,
+\href{https://doi.org/10.1093/imrn/rnac092}{Bounds on entries in
+Bianchi group generators}, \emph{Int. Math. Res. Not.} (2023),
+9155--9184. \href{https://arxiv.org/pdf/2110.06973v2\#page=7}{Author's text, p.~7}.
+\end{thebibliography}
+\end{document}
+

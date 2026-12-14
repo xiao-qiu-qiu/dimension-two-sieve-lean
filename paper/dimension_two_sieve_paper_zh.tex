@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper,UTF8]{ctexart}
+\usepackage[margin=26mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{xcolor}
+\definecolor{blueink}{RGB}{20,61,93}
+\usepackage[colorlinks=true,linkcolor=blueink,citecolor=blueink,urlcolor=blueink,
+  pdftitle={基于精确单次命中扣减的维数二下界筛},
+  pdfsubject={维数二筛限 4.210、双禁类覆盖、二次数域理想与 Lean 4 内核证书}]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{\textbf{证明}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\NN}{\mathrm N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\csieve}{4.210}
+\newcommand{\rhosieve}{2\cdot10^{-5}}
+
+\begin{document}
+
+\begin{center}
+{\small\color{blueink}研究手稿 \quad / \quad Lean 4.36.0 无条件形式化中文版 \quad / \quad 2026 年 12 月 14 日}\\[12pt]
+{\LARGE\bfseries 基于精确单次命中扣减的维数二下界筛}\\[8pt]
+{\large 整数对偶证书、双禁类覆盖与二次数域理想上界（4.210）}
+\end{center}
+
+\begin{abstract}
+在双向局部维数为 $2$ 与带 $3^{\omega(d)}$ 权重的余项假设下，我们在水平 $z^{\csieve}$（$z$ 为筛截点）处建立了正的下界筛，严格优于 Diamond--Halberstam--Richert（DHR）维数二下界筛的经典筛限 $\beta_2=4.266450\ldots$。证明的核心思想是在二次上界筛中显式保留「恰好命中一个局部条件」的样本点贡献：在正交基中扰动平方权系数，并结合 Buchstab 恒等式反复迭代，使上一轮获得的下界可以继续反馈到单次命中集合上。整个数值推导完全由有理/整数区间闭包给出。作为应用，使用至多 $k$ 个不同素数、每个奇素数至多禁用两类、素数 $2$ 至多禁用一类，所能完全覆盖的连续整数区间长度至多为 $O(k^{\csieve})$（绝对常数，无额外对数因子）；同一上界 $O((1+k)^{\csieve})$ 对所有二次数域（实二次与虚二次）中的 Martin 理想避开函数一致成立，严格改进了 Martin（2023）的指数 $4.27$。
+\end{abstract}
+
+\smallskip
+\noindent\textbf{验证状态与 AI 贡献声明。}
+本文的定理~\ref{main}、推论~\ref{app} 以及对\textbf{全体二次数域}（同时包含实二次域与虚二次域）一致成立的 Martin 理想覆盖界，均已在 \textbf{Lean~4.36.0} 中完成无条件形式化证明（177 个模块、24,343 条声明、6,611 条定理，零 \texttt{sorry}、零自设公理；传递公理严格限于 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound}）。全套数值证书（$R=40{,}000$ 下的 1,080,000 步细网格、58,001 个粗点以及 34 轮共 13,493 个试验行）完全在 Lean 默认内核中通过 \texttt{decide +kernel}（而非 \texttt{native\_decide}）实算验证，核得 $20{,}062{,}851/10^{12}>1/50{,}000$。全部 58,367 条定理依赖闭包已在清除 \texttt{LEAN\_PATH} 的空环境中通过 \texttt{leanchecker --from-export} 回放（退出码 0，单核实测耗时约 80 分钟），详见附录~\ref{app:lean}。
+
+\smallskip\noindent
+本研究采用人机协作的研究模式。核心数学证明、对偶证书构造与 Lean~4 形式化主要由 AI 系统（GPT-6.3-Astra，经由 Dots 与 Codex）完成（\emph{developed primarily by AI systems}），除 Mathlib 外仅复用了锁定版 Goldbach 证明仓中的一条初等 Mertens 引理（源自 \texttt{PrimeNumberTheoremAnd} 与 \texttt{erdos-straus-lean}），完全不依赖 Siegel 定理；Gemini~4~Neon（Antigravity）协助完成了顶层声明与公理独立审查、离线复验包整理、英文定稿修订与本中文版编校。人类作者负责选题、研究方向引导、工作流编排、独立复验组织与学术规范审查，并对最终发布成果承担责任。外部数学同行评议与优先权核实保持开放。
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{主要定理与文献对照}
+
+设有限样本集配备非负实权重。对每个素数 $p<z$ 给定事件 $E_p$，令 $P(w)=\prod_{p<w}p$。对无平方因子 $d\mid P(z)$，记交事件 $\bigcap_{p\mid d}E_p$ 的总权重为
+\[
+ A_d=Xg(d)+r_d,\qquad g(d)=\prod_{p\mid d}g(p),\qquad X>0.
+\]
+定义筛积、幸存总权重以及带 $3^{\omega(d)}$ 权重的余项和：
+\[
+ V(w)=\prod_{p<w}(1-g(p)),\qquad
+ S(w)=\operatorname{mass}\Big(\bigcap_{p<w}E_p^{\,c}\Big),\qquad
+ \mathcal R(Y,w)=\sum_{\substack{d<Y\\d\mid P(w)}}3^{\omega(d)}|r_d|.
+\]
+假定存在固定常数 $B\ge2$，使得双向维数二局部密度假设成立：
+\begin{equation}
+ 0\le g(p)\le\min(B/p,\,1-1/B),\qquad
+ \sum_{p<w}g(p)\log p=2\log w+O_B(1)\quad(2\le w\le z).
+ \label{hyp}
+\end{equation}
+记归一化常数 $A=8e^{2\gamma}$、$C=1/A$（$\gamma$ 为 Euler 常数）。
+
+\begin{theorem}[维数二下界筛限 4.210]\label{main}
+取 $c=\csieve$ 与 $\rho=\rhosieve=1/50000$。若~\eqref{hyp} 成立且当 $z\to\infty$ 时满足 $\mathcal R(z^c,z)=o(XV(z))$，则
+\[
+ \liminf\frac{S(z)}{AXV(z)}\ge\rho.
+\]
+（在 Lean 形式化 \texttt{TwoSieve.lower\_sieve\_4210} 中以更强的一致 $(\varepsilon,\eta)$ 形式证得：对固定 $B\ge2$ 与 $\varepsilon>0$，存在统一的 $Z,\eta>0$ 对一切有限样本一致生效。）
+\end{theorem}
+
+\begin{corollary}[双禁类覆盖无对数因子上界]\label{app}
+任选至多 $k\ge1$ 个不同素数，在每个奇素数处至多禁用 $2$ 个剩余类、在素数 $2$ 处至多禁用 $1$ 个剩余类，则所能完全覆盖的最长连续整数区间长度至多为 $O(k^{\csieve})$，隐含常数为绝对常数。
+\end{corollary}
+
+作为对比，经典 Diamond--Halberstam--Richert（DHR）维数二下界筛的正值门槛为 $\beta_2=4.266450\ldots$（见~\cite{DH,BB}）。需要诚实说明：我们的比较对象是 DHR 筛限这一具体基准，而非声称 4.210 是所有可能筛法中的最优值；假设~\eqref{hyp} 提供的是双向局部维数二密度（而不仅是单向上界维数）；且推论~\ref{app} 针对局部剩余类排除问题，并非双生素数实际间隔界。
+
+\section{纤维上的上下界与集中函数}\label{sec:input}
+
+在固定常数 $B$ 的约束下，称 $U(s)$ 为可用上界、$L(s)$ 为可用下界，若对 $Y=w^s$ 一致成立
+\[
+ S(w)\le AXV(w)(U(s)+o(1))+O(\mathcal R(Y,w)),\qquad
+ S(w)\ge AXV(w)(L(s)-o(1))-O(\mathcal R(Y,w)).
+\]
+对单个事件 $E_p$ 作为新样本集（尺度 $Xg(p)$，去掉素数 $p$），新余项为 $r_{pd}$ 且~\eqref{hyp} 以一致常数保持。由~\eqref{hyp} 分部求和知在远离零的尺度 $t=\log p/\log w$ 上，$g(p)$ 与 $h(p)=g(p)/(1-g(p))$ 均以极限测度 $2\,\dd t/t$ 分布。
+
+\subsection{Selberg 平方的集中函数 $q(v)$}
+
+对独立 Bernoulli 随机变量 $\xi_p\sim\mathrm{Bernoulli}(g(p))$，令 $H(R)=\sum_{d<R,d\mid P(w)}h(d)$、$Z_p=(g(p)-\one_{E_p})/(1-g(p))$、$G_R=\frac{1}{H(R)}\sum_{d<R,d\mid P(w)}\prod_{p\mid d}Z_p$。令 $W_w(v)=V(w)H(w^{v/2})=\PP(2\sum_{p<w}\xi_p\log p/\log w<v)$。通过 Laplace 变换收敛到 $\Phi(t)=\exp(2\int_0^2\frac{e^{-ty}-1}{y}\dd y)$ 以及 $t\to+\infty$ 时 $\Phi(t)\sim e^{-2\gamma}/(4t^2)$，证明 $W_w(v)=q(v)/A+o(1)$ 在紧集上一致收敛，其中 $q$ 唯一满足延迟微分方程：
+\begin{equation}
+ q(v)=0\ (v\le0),\qquad q(v)=v^2\ (0\le v\le2),\qquad
+ (q(v)/v^2)'=-2q(v-2)/v^3\ (v>2). \label{qeq}
+\end{equation}
+
+在正交基中展开 $G_R^2$（$R=\sqrt Y$），每个因子 $\prod_{p\mid e}\one_{E_p}$ 的系数绝对值至多为 $1$，两下标的最小公倍数 $d<Y$ 至多出现 $3^{\omega(d)}$ 次，从而立刻得到初始 Selberg 上界：
+\begin{equation}
+ U_0(s)=1/q(s)\qquad(s>0). \label{UB}
+\end{equation}
+
+\subsection{无无穷截点假设的初始下界与 Buchstab 双向传递}
+
+按最小命中素数分解 $S(w)=A_1-\sum_{p<w}S_p(p)$，在每个纤维 $E_p$ 上应用水平 $Y/p$ 处的有限平方上界，并利用指数矩 $\E e^{T_p}\ll_B 1$ 控制大 $v_p=\log Y/\log p$ 的尾项（完全不需超过 $Y$ 的余项估计），得到初始下界
+\begin{equation}
+ L_0(s)=C-\frac{1}{s^2}\int_s^\infty 2v\big(U_0(v-1)-C\big)\dd v\qquad(s>1). \label{LB}
+\end{equation}
+更一般地，对任意固定 $1<s\le b$，从 $Y^{1/b}$ 启动 Buchstab 首次命中展开，得到上下界双向传递公式：
+\begin{equation}
+ U_{\rm new}(s)=\frac{b^2 U(b)-\int_s^b 2v L(v-1)\dd v}{s^2},\qquad
+ L_{\rm new}(s)=\frac{b^2 L(b)-\int_s^b 2v U(v-1)\dd v}{s^2}. \label{swap}
+\end{equation}
+
+在 $v=30$ 处，借助 $\Phi(-1)<e^8$ 与 Markov 不等式得 $1-q(v-1)/A\le e^{9-v}$，从而 $30^2 L_0(30)\ge 900C-10^{-8}$；同时用 Euler--Maclaurin 夹逼 $\gamma$ 确定 $C=1/(8e^{2\gamma})\in(39404593960898,\,39404593960900)\cdot 10^{-15}$。由于 $|q''|\le4$，在步长 $1/R$ 的细网格上用线性插值积分~\eqref{qeq} 即可严密用纯整数递推上下包住 $q(i/R)$。
+
+\section{通过改变平方权扣减精确单次命中}\label{sec:dual}
+
+普通 Selberg 平方 $G_R^2$ 不仅在幸存集上取值为 $1$，还为「恰好命中一个素数 $p$」的样本点付出了非负质量 $G_p^2 S_p^*(w)$。一旦已有\emph{任意}非平凡下界 $L$，就可以主动微调正交基中的系数来榨取这部分单次命中质量。
+
+\begin{proposition}[连续对偶上界]\label{dualsingle}
+固定 $4\le u\le9$，设 $L$ 为已知的非负分段连续可用下界。任取 $[0,1]$ 上支撑远离 $0$ 的非负有界阶梯测试函数 $x$（其支撑上 $L(u-t)$ 有一致正下界）。记 $q_t=q(u-2t)$，定义
+\[
+ D_x=\int x(t)\dd t,\quad P_x=\int q_t x(t)\dd t,\quad
+ J_x=\int t q_t x(t)^2\dd t,\quad V_x=\int\frac{tx(t)^2}{L(u-t)}\dd t,
+\]
+以及二重积分 $K_x=\iint q_{t+r}x(t)x(r)\dd t\dd r$。则下列泛函值在水平 $u$ 处给出新的可用上界：
+\begin{equation}
+ U_x(u)=\frac{(1+2P_x)^2}{q(u)}-4D_x-2J_x-4K_x+2V_x. \label{dual-op}
+\end{equation}
+\end{proposition}
+
+\begin{proof}[证明要点]
+令 $Q=q(u)$、$\dd\mu(t)=2\dd t/t$、$\varphi(t)=tx(t)$、$b_t=q_t/Q$。对 $d<R=w^{u/2}$ 赋予概率 $h(d)/H(R)$，令 $M_d=\sum_{p\mid d}\varphi(t_p)$、$a_d=1-Q(M_d-\E_h M_d)$，构造扰动平方权
+\[
+ G=\frac{1}{H(R)}\sum_{d<R,\ d\mid P(w)}a_d\prod_{p\mid d}Z_p.
+\]
+在幸存集上仍有 $G=1$，而二阶矩主项变为 $\frac{X}{H(R)}(1+Q^2\operatorname{Var}_h M_d)$。在精确单次命中 $p$ 的集合 $S_p^*(w)$ 上，$G$ 取常值 $G_p=1-b_{t_p}+Q(\mathcal K\varphi)(t_p)+o(1)$，其中 $(\mathcal K\varphi)(t)=b_t\varphi(t)+\int(b_{t+r}-b_tb_r)\varphi(r)\dd\mu(r)$。在各不相交的单命中纤维上扣除 $G_p^2 S_p^*(w)$（应用下界 $L(u-t_p)$，因 $p\ge w^\epsilon$ 每个模数至多被记 $9/\epsilon$ 次，总余项仍受 $O(\mathcal R(w^u,w))$ 控制），再对被减项应用初等不等式 $La^2\ge 2\varphi a-\varphi^2/L$ 消去算子平方，整理即得~\eqref{dual-op}。注意双变量项 $K_x$ 纯粹来自平方展开的协方差，\textbf{并非}对双次命中质量的额外假设。
+\end{proof}
+
+\section{整数对偶证书与两种独立实现}\label{sec:certificate}
+
+取离散网格步长 $\delta=1/N$（$N=1000$，格点 $u_i=i\delta$）。从 $L=0$ 出发，每轮在 $3\le u\le29$ 上取 $U_0$、由上一轮 $L$ 经~\eqref{swap} 推出的 $U_B$ 以及 $[4,9]$ 内对偶测试~\eqref{dual-op} 三者之最小值，并用凸性严格控制加权格均值 $\langle U\rangle_i$，再经~\eqref{swap} 与 $Z(v)=900C_*-10^{-8}-\int_v^{30}2wU(w-1)\dd w$ 更新下一轮下界 $f_i$。
+
+在每个测试格 $i$ 上，所有四项（调和倒数上界 $R_jx_j\le e_j$、正平方项中点不等式、对角项 Taylor 界、以及将 $N$ 格合并为 $M=200$ 块的二重和块重心下界）全部采用确定性有理数与整数上下取整严密包络——优化过程或浮点启发式完全不必信任，只需验证最终整数不等式即可。
+\begin{itemize}
+\item \textbf{独立 C++/Python 11 轮证书（\texttt{Dual.cpp} + \texttt{RConstant.py}）：} 采用 $R=200{,}000$ 细网格，第 0 轮首个正值在 $4.422$，第 5 轮推进至 $4.211$，第 7 轮跨过 $4.210$（$10^{12}f_{4210}=11{,}764{,}659$），第 10 轮达到 $21{,}828{,}000/10^{12}>2\cdot10^{-5}$。
+\item \textbf{Lean~4.36.0 内核实算 34 轮共享权重证书：} 采用 $R=40{,}000$ 细网格（1,080,000 步）、58,001 个粗点与 34 轮共 454 组 13,493 个试验行，全部通过 \texttt{decide +kernel} 在 Lean 默认内核算得 $20{,}062{,}851/10^{12}>2\cdot10^{-5}$（超出余量 $62{,}851/10^{12}$），详见附录~\ref{app:lean}。
+\end{itemize}
+
+\section{双禁类覆盖与全部二次数域的 Martin 理想问题}\label{sec:consequence}
+
+为吸收应用中的对数因子，先将水平严格退让一点：对 $\delta=\min(\rho,0.01)$、$c'=c-\delta$，设 $Y=z^{c'}$、$y=Y^{1/c}$，在 $y$ 处应用定理~\ref{main} 后再扣除 $[y,z)$ 的首次命中（损失至多 $\frac12\log(c/c')+o(1)<\rho/2$），即知定理~\ref{main} 在严格更小水平 $c'$ 处以系数 $\rho/2$ 成立（Lean 中具体取 $c'=4.20998$、下界 $1/100000$）。
+
+\begin{proof}[推论~\ref{app} 的证明]
+对大 $k$ 取 $m=\lceil k^c\rceil$ 与 $z=k(\log k)^3$。在 $p<z$ 处补齐为奇素数 $2$ 类、素数 $2$ 为 $1$ 类，取计数测度 $g(p)=2/p$（$p>2$）、$g(2)=1/2$。由 CRT 有 $|r_d|\le 2^{\omega(d)}$，结合六重除数和与 $c'<c$ 得 $\mathcal R(z^{c'},z)\ll z^{c'}(1+\log z)^5=o(m/(\log z)^2)=o(XV(z))$。于是至少留下 $\gg m/(\log z)^2$ 个幸存者，而其余大素数至多删去 $2k(1+m/z)=o(m/(\log z)^2)$ 个点，矛盾！有界小 $k$ 由容斥原理 $m3^{-k}-3^k$ 与放大常数吸收。
+\end{proof}
+
+\paragraph{全体二次数域上的 Martin 函数。}
+设 $K$ 为\textbf{任意二次数域}（实二次或虚二次，即 $[K:\mathbb Q]=2$），$\mathcal O_K$ 为其整数环，$\mathfrak a\ne(0)$ 为整理想，$\alpha\in\mathcal O_K$ 满足 Martin 在素数 $2$ 处的精确容许条件：若 $(2)\mid\mathfrak a$，则不存在两个不同素理想 $P\ne Q$ 使 $(2)=PQ$ 且 $(2,\alpha)=P$。记 $k=\omega(\NN\mathfrak a)$ 为理想绝对范数的不同有理素因子个数。由于每个有理素数 $p$ 上至多有两个素理想，且每个素理想至多禁用模 $p$ 的一个整数余类，而在 $p=2$ 处上述容许条件恰好排除了 $0$ 与 $1$ 两种奇偶性同时被两个不同素理想覆盖的唯一平凡障碍，直接应用推论~\ref{app} 即得：存在与数域 $K$、判别式、理想 $\mathfrak a$ 与起点无关的绝对常数 $D$，使得每个长度至少 $D(1+k)^{\csieve}$ 的闭实区间中都存在整数 $n$ 满足 $\mathfrak a+(\alpha+n)\mathcal O_K=\mathcal O_K$。这严格改进了 Martin~\cite[Proposition 3.2]{Martin} 在虚二次域上的指数 $4.27$，并统一推广至全体二次数域。
+
+\appendix
+\begingroup\sloppy
+\section{Lean 4.36.0 无条件形式化与全内核证书复验}\label{app:lean}
+
+本文全部三条顶层结论已在 \textbf{Lean~4.36.0} 完成无条件形式化，锁定依赖如下：
+\begin{itemize}
+\item Lean~4.36.0 release：\texttt{\scriptsize 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}
+\item Mathlib 提交：\texttt{\scriptsize fc4f59e577feb1a4956671bc04ac18aaaf8cd842}
+\item 唯一非 Mathlib 外部导入：锁定 Goldbach 证明仓（\texttt{\scriptsize CGandGameEngineLearner/goldbach-proofs}，提交 \texttt{\scriptsize db8f5430ed530c5e27ef5c3cd4e66cd443203cff}）中的初等 Mertens 引理 \texttt{\footnotesize WeightedTorusJets.Mertens.prime\_log\_div\_bounded\_error}（源自 \texttt{PrimeNumberTheoremAnd} 与 \texttt{erdos-straus-lean}，已从 Mathlib 独立复编并核得导出逐字节一致）。全证明\textbf{完全不使用 Siegel 定理}。
+\end{itemize}
+
+\subsection*{三条顶层导出定理（\texttt{src/Main.lean}）}
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean 定理名 & 数学内容 \\
+\midrule
+\texttt{TwoSieve.lower\_sieve\_4210} & 定理~\ref{main} 的一致 $\varepsilon$ 形式：水平 $z^{421/100}$、下界系数 $1/50000$、$A=8e^{2\gamma}$ \\
+\texttt{TwoSieve.two\_class\_cover\_4210} & 推论~\ref{app}：全展开标准库陈述，$m\le Ck^{421/100}$ \\
+\texttt{TwoSieve.martin\_4210} & 全体二次数域（$\operatorname{finrank}_{\mathbb Q} K = 2$）统一常数界 $D(1+\omega(\NN\mathfrak a))^{421/100}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{全量审计与离线内核重放}
+
+新目录无旧缓存复编全部 177 个模块（24,343 条声明、6,611 条定理），确认零 \texttt{sorry}、零自设公理、零 \texttt{native\_decide}，传递公理并集严格等于 $\{\text{\texttt{propext}},\,\text{\texttt{Classical.choice}},\,\text{\texttt{Quot.sound}}\}$。所有 1,080,000 步细网格与 34 轮 13,493 试验行均由 \texttt{decide +kernel} 在默认内核直接归约核验，末值 $20{,}062{,}851/10^{12}$ 超出目标 $62{,}851/10^{12}$。
+
+导出的 58,367 条定理闭包已在移除 \texttt{LEAN\_PATH} 的空临时目录中以单线程 \texttt{leanchecker --from-export} 完整重放通过（因内核实时归约百万步网格，单核实测耗时约 80 分钟），返回 \texttt{Lean default kernel accepts the solution}（退出码 0）：
+\begin{itemize}
+\item 导出文件 \texttt{two-sieve-export.jsonl}（681,479,991 字节）SHA-256：\\
+\texttt{\scriptsize 08f6eb19e688f73aa97382ff75a971dfc7da04c23625ee92702d1c39dfb78044}
+\item 离线验证包 \texttt{TwoSieve-4.36.0-offline.zip}（142,626,913 字节）SHA-256：\\
+\texttt{\scriptsize c44a4b8b0205a6d2ebc1b3e025a2a802a434cb509210b6b764f319822a80c821}
+\end{itemize}
+\endgroup
+
+\clearpage
+\begin{thebibliography}{9}
+\small
+\bibitem{BB}
+A.~R. Booker and T.~D. Browning,
+\href{https://doi.org/10.19086/da.732}{Square-free values of reducible polynomials},
+\emph{Discrete Analysis} (2016), paper 8, 18 pp.
+\href{https://arxiv.org/src/1511.00601v2/anc/dhr.html}{配套数值表}，$\kappa=2$ 行。
+
+\bibitem{DH}
+H.~G. Diamond and H.~Halberstam（附 W.~F. Galway 附录）,
+\href{https://doi.org/10.1017/CBO9780511542909}{A Higher-Dimensional Sieve Method},
+Cambridge Tracts in Mathematics 177, Cambridge University Press, 2008.
+
+\bibitem{Martin}
+D.~E. Martin,
+\href{https://doi.org/10.1093/imrn/rnac092}{Bounds on entries in Bianchi group generators},
+\emph{Int. Math. Res. Not.} (2023), 9155--9184.
+\href{https://arxiv.org/pdf/2110.06973v2\#page=7}{作者稿第 7 页}。
+\end{thebibliography}
+
+\end{document}

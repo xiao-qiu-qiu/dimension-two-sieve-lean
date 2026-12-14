@@ -1,0 +1,351 @@
+\section{Charging single hits by changing the square}\label{sec:dual}
+
+An upper-bound square pays not only for the sifted set, but also for
+points having just one hit. Once there is \emph{any} lower bound on
+these sets, the best square for this purpose need not be the one
+with smallest unrestricted second moment. The next construction
+changes the coefficients of the square in the orthogonal basis.
+The shape of the change is chosen so that the new cross term can
+be evaluated without integrating the square of an integral.
+
+\begin{proposition}\label{dualsingle}
+Fix $4\le u\le9$. Let $L$ be an available bounded, nonnegative,
+piecewise continuous lower bound in the preceding sense. Take a
+bounded nonnegative step function $x$ on $[0,1]$ supported away
+from zero, with $L(u-t)$ bounded below by a positive constant on
+its support. Write $q_t=q(u-2t)$ and set
+\[
+ \begin{array}{lll}
+ D_x=\int x(t)\,\dd t, & P_x=\int q_t x(t)\,\dd t,
+   & J_x=\int t q_t x(t)^2\,\dd t,\\[2pt]
+ V_x=\int t x(t)^2/L(u-t)\,\dd t,&
+ \multicolumn{2}{l}{K_x=\iint q_{t+r}x(t)x(r)\,\dd t\,\dd r.}
+ \end{array}
+\]
+All integrals here are over unit intervals and $0/0$ stands for
+zero. The following is an available upper bound at $u$:
+\begin{equation}
+ U_x(u)=\frac{(1+2P_x)^2}{q(u)}
+                  -4D_x-2J_x-4K_x+2V_x .\label{dual-op}
+\end{equation}
+This holds uniformly for the finite collection of test functions
+and level intervals used below.
+\end{proposition}
+
+\begin{proof}
+Put $Q=q(u)$, $R=w^{u/2}$, $\dd\mu(t)=2\dd t/t$,
+$\varphi(t)=t x(t)$ and $b_t=q_t/Q$. Give squarefree $d<R$,
+$d\mid P(w)$, probability $h(d)/H(R)$, writing $\E_h$ for this
+expectation. At $t_p=\log p/\log w$ define
+\[
+ M_d=\sum_{p\mid d}\varphi(t_p),\qquad
+ a_d=1-Q(M_d-\E_h M_d),\qquad
+ G=\frac1{H(R)}\sum_{\substack{d<R\\ d\mid P(w)}}
+                         a_d\prod_{p\mid d} Z_p .
+\]
+The $a_d$ are uniformly bounded since each nonzero summand in $M_d$
+uses a prime $\ge w^\epsilon$ for some fixed $\epsilon>0$.
+The coefficient bound in the proof of \eqref{UB}, now with a
+factor $\max |a_d|$, still applies. With $\sum_{\rm pts}$ denoting
+the original weighted sum, orthogonality therefore gives
+\[
+ \sum_{\rm pts} G^2 =
+ \frac{X}{H(R)}(1+Q^2\operatorname{Var}_h M_d)
+                      +O(\mathcal R(w^u,w)).
+\]
+On the sifted set $G=1$. On the set of points with exactly the hit
+$p$ among all primes below $w$, $G$ has the constant value
+\[
+ G_p=1-\frac1{g(p)}\E_h[\one_{\{p\mid d\}}a_d].
+\]
+Indeed each $Z_p$ has changed from $h(p)$ to $-1$.
+
+For $t_p,t_r\ge\epsilon$ and distinct primes the probabilities
+under $\E_h$ satisfy
+\[
+ \frac{\PP_h(p\mid d)}{g(p)}=b_{t_p}+o(1),\qquad
+ \frac{\PP_h(pr\mid d)}{g(p)g(r)}=b_{t_p+t_r}+o(1).
+\]
+This follows by conditioning the independent Bernoulli choices
+in Section~\ref{sec:input} on $T_w<u$. Forcing the indicated
+choices reduces the threshold by their contributions; deleting
+these variables from the residual law changes its distribution
+function by at most $g(p)+g(r)$. The estimates are uniform,
+including when the reduced threshold is close to zero.
+
+Consequently, using partial summation and writing
+\[
+ (\mathcal K\varphi)(t)=b_t\varphi(t)
+       +\int (b_{t+r}-b_tb_r)\varphi(r)\,\dd\mu(r),
+\]
+we have
+\[
+ \operatorname{Var}_h M_d=
+       \int\varphi\,\mathcal K\varphi\,\dd\mu+o(1),\qquad
+ G_p=1-b_{t_p}+Q(\mathcal K\varphi)(t_p)+o(1).
+\]
+The diagonal contribution $b_t\varphi(t)$ comes from one prime
+appearing twice. Repeated indices in the product of two means
+cost $o(1)$ since $\sum_{p\ge w^\epsilon}g(p)^2=o(1)$.
+
+Write $S_p^*(w)$ for the mass with exactly this hit. On the fibre
+$E_p$ use the lower bound at level $w^u/p$ and omit the prime $p$:
+\[
+ S_p^*(w)\ge AXV(w)h(p)\{L(u-t_p)-o(1)\}
+  -O\left(\sum_{\substack{e<w^u/p\\e\mid P(w),\ p\nmid e}}
+                                      3^{\omega(e)} |r_{pe}|\right).
+\]
+Only use primes on the support of $x$. Since $p\ge w^\epsilon$,
+a given $pe<w^u$ has at most $9/\epsilon$ possible marked primes,
+and $G_p$ is bounded. Thus subtracting $\sum_p G_p^2 S_p^*(w)$
+from the second moment charges disjoint sets with total remainder
+$O(\mathcal R(w^u,w))$. The resulting upper bound, in units
+$AXV(w)$ and apart from the allowed errors, is
+\[
+ \frac1Q+ Q\int\varphi\,\mathcal K\varphi\,\dd\mu
+       -\int_{\operatorname{supp}x} L(u-t)
+                   (1-b_t+Q\mathcal K\varphi(t))^2\,\dd\mu(t).
+\]
+Use $L a^2\ge 2\varphi a-\varphi^2/L$ in the last term.
+Substitution gives \eqref{dual-op}, since
+\[
+ Q\int\varphi\,\mathcal K\varphi\,\dd\mu
+           =2J_x+4K_x-4P_x^2/Q .
+\]
+All uses of partial summation above are uniform: the test functions
+are fixed on finitely many cells, the $q$ translates are uniformly
+continuous, and intervals at moving breakpoints have uniformly
+small limiting mass as their length decreases away from zero.
+\end{proof}
+
+\section{An integer certificate}\label{sec:certificate}
+The implementation is \texttt{Dual.cpp}. We describe the bounds used
+in it, including the estimates between mesh points. All choices of
+the trial data are rational; their proximity to any optimizer is
+irrelevant.
+
+\subsection{The two transfers}
+
+Use $N=1000$, $\delta=1/N$, and grid points $u_i=i\delta$.
+Start with $L=0$. In each round, form an upper bound on $3\le u\le29$
+by taking the minimum of the following:
+\begin{enumerate}
+\item $U_0(u)$ from \eqref{UB};
+\item $U_B(u)$ given by the first line of \eqref{swap} with
+      $b=29$, $U(b)=U_0(29)$, and the current $L$ (zero below $4$);
+\item on each cell in $[4,9]$, the trial \eqref{dual-op}
+      specified below, except in round zero.
+\end{enumerate}
+Take a running infimum over levels up to $u$. This is valid by
+uniformity of the bounds and monotonicity of the remainder budget.
+The resulting upper bound $U$ is nonincreasing. It is at least $C$:
+apply each available bound to independent events of the given
+densities with zero remainders. In particular $U$ is Riemann
+integrable, as required in \eqref{swap}.
+
+Writing $S_*=10^{12}$ and $C_*=\lfloor S_* C\rfloor/S_*$, set
+\[
+ Z(v)=900C_*-10^{-8}-\int_v^{30}2w U(w-1)\,\dd w
+                     \qquad(4\le v\le30).
+\]
+By \eqref{base} and \eqref{swap}, $Z(v)/v^2$ is a lower bound.
+As a function of $v^2$, $Z(v)$ is concave with slope $U(v-1)$
+almost everywhere. Also $Z(v)/v^2\le C$, and the quotient is
+nondecreasing since $U\ge C$. Compute lower endpoints $f_i$
+for $[Z(u_i)/u_i^2]_+$ rounded down in units $1/S_*$, taking a
+running maximum. Here and below, $f_i$ denotes the represented
+real value; in the code it is stored as the integer $S_* f_i$.
+Between successive positive endpoints use their linear interpolant
+as the next $L$. Before the first positive endpoint use zero.
+Indeed, if $f_i>0$, concavity bounds $Z(v)$ below by the chord
+between $u_i^2 f_i$ and $u_{i+1}^2 f_{i+1}$ in the variable $v^2$.
+After division by $v^2$ this gives $a-b/v^2$ with $b\ge0$, a
+concave function of $v$, which dominates the stated interpolant.
+The new $L$ is again nonnegative and nondecreasing.
+
+To compute $Z$ at the nodes we need only upper bounds on the
+cell means
+\begin{equation}
+ \langle U\rangle_i=
+     \frac{\int_{u_i}^{u_{i+1}}2(u+1)U(u)\,\dd u}
+          {(2i+2N+1)/N^2}. \label{cellmean}
+\end{equation}
+We may take the minimum of upper bounds for the separate means;
+no minimizer has to be located. For $U_0$ use the average of
+the reciprocals of the two lower $q$ endpoints, each endpoint
+first diminished by $\delta^2/2$. Indeed $q$ lies above the chord
+with these diminished endpoints, and the reciprocal on the positive
+axis is convex. Weighting by the increasing $u+1$ cannot raise the
+mean of the decreasing $U_0$. For $U_B$ use the average of its two
+upper endpoints. To see why, write the numerator $u^2 U_B(u)$ as
+a function of $u^2$. It is convex, with nondecreasing slope
+$L(u-1)\le C$. Thus $U_B\ge C$ is decreasing, and on each cell
+division of the upper chord by $u^2$ gives a convex function
+$a+b/u^2$, $b\ge0$. This proves the stated bound for its mean.
+For the endpoints themselves, the subtracted integrals in
+\eqref{swap} are evaluated on the linear pieces of $L$: on cell
+$i$ the integral of $2vL(v-1)$ is
+\[
+ \frac{(3i+1)f_{i-N}+(3i+2)f_{i-N+1}}{3N^2}
+\]
+when $f_{i-N}>0$, and otherwise zero.
+
+\subsection{Trial on a cell}
+
+Use $u$ in cell $i$, $4N\le i<9N$, and write $u_c=(i+1/2)\delta$.
+Set $x(t)=x_j$ on the $j$th cell of the $t$ axis with midpoint
+$t_j=(j+1/2)\delta$, $0\le j<N$. Always take $x_0=0$.
+In the formulae for averages we can disregard cell endpoints,
+assigning either adjacent legitimate bound there. Put $k=2j+1$
+and $p=i-j$. If $f_{p-1}=0$, also set $x_j=0$.
+Otherwise put
+\begin{equation}
+ R_j=\frac{(2k+1)/f_{p-1}+8k/f_p+(2k-1)/f_{p+1}}{12k}.
+ \label{harmonic}
+\end{equation}
+The array \texttt{eta} is simply a table of test values in units
+$10^{-5}$ at $(4+a/10,b/10)$. Use its bilinear interpolant at
+$(u_c,t_j)$ rounded down to the same precision; call this $e_j$.
+With $B_*=10^{10}$, choose $x_j$ by rounding $e_j/R_j$ down to a
+multiple of $1/B_*$. In doing so the three reciprocals in
+\eqref{harmonic} are first rounded \emph{up} in units $1/S_*$.
+Thus $R_jx_j\le e_j$. The table is not an assumption about true
+sieve functions: any such tests can be tried. In particular no
+optimization or floating-point routine needs to be trusted.
+
+Here are upper or lower bounds for the separate terms of
+\eqref{dual-op}, with the directions chosen to majorize
+\eqref{cellmean}.
+
+\paragraph{The reciprocal lower bound.}
+One has
+\[
+                 \langle 2 V_x\rangle_i
+               \le 2\delta\sum_j t_j x_j e_j .
+\]
+In fact $1/L(u-t)$ is nonincreasing in $u$ on any used cell, so
+discarding the weight $u+1$ can only increase the mean. Over the
+rectangle put $u=u_c+\delta a$, $t=t_j+\delta b$ with $a,b$
+independent uniform on $[-1/2,1/2]$. The reciprocal of the linear
+interpolant defining $L$ is bounded above by linear interpolation
+of the reciprocals, separately on the two triangles $a\ge b$
+and $a\le b$. The average of this upper bound times $t/t_j$
+is exactly $R_j$: use $\E(a-b)_+=1/6$ and
+$\E[b(a-b)_+]=-1/24$, and their reflected versions.
+Thus the asserted estimate follows from $R_jx_j\le e_j$.
+
+\paragraph{The positive square term.}
+The certificate checks $D_x=\delta\sum x_j\le1/40$.
+Throughout, $0\le q\le A<26$, $0\le q'\le\min(2u,2A/u)<11$
+at a positive argument $u$, and $|q''|\le4$. The grid calculation
+gives $q(4)>13$. Write $B_x=1+2P_x$ and $P=B_x^2/q(u)$.
+On this cell $B_x\le2.3$, $|B_x'|\le.55$, $|B_x''|\le.2$.
+In particular $|P'|<1$, $|P''|<1.5$, using
+\[
+ P''=\frac{2}{q}\left(B_x'-B_x\frac{q'}q\right)^2+
+                \frac{2B_xB_x''}q-\frac{B_x^2q''}{q^2}.
+\]
+Hence the absolute second derivative of $(u+1)P(u)/(u_c+1)$
+is bounded by $2$. The midpoint inequality gives
+$\langle P\rangle_i\le P(u_c)+\delta^2/12$. For the numerator use
+\[
+ P_x(u_c)\le\delta\sum_j x_j\big(q(u_c-2t_j)+\delta^2\big).
+\]
+Indeed the error of averaging $q(u_c-2t)$ about the midpoint
+of its $t$ cell is at most $16\delta^2/24$.
+
+\paragraph{The diagonal term.}
+Because $q$ increases in $u$, a lower bound for $\langle 2J_x\rangle_i$
+is obtained with uniform $u$. In a rectangle as above,
+the average of $q(u-2t)$ is at least $q(u_c-2t_j)-5\delta^2/6$
+by Taylor's inequality and $\E(a-2b)^2=5/12$. The covariance
+with $t$ is at least $-22\delta^2/12$: with $u$ fixed, apply the
+Lipschitz bound $22$ using an independent copy of $t$. Therefore
+\[
+ \langle 2J_x\rangle_i\ge
+  2\delta\sum_j x_j^2\big(t_j q(u_c-2t_j)-3\delta^2\big).
+\]
+
+\paragraph{The two-variable term.}
+This is a covariance term in the cost of the square, \emph{not}
+an assumption on the mass of double hits. Group the $N$ cells
+into $M=200$ equal blocks. For a block $a$ put
+$W_a=\int_a x(t)\,\dd t$; if $W_a>0$, let $m_a$ be its
+$x(t)\dd t$-weighted mean of $t$, rounded up in units
+$1/(2N\cdot 10^6)$. Again uniform $u$ gives a lower bound.
+With independent choices in two blocks $a,b$, the variance of
+$u-2t-2r$ is at most $\delta^2/12+2/M^2$ since each block
+has width $1/M$. Taylor's inequality, $q'\ge0$, and linear
+interpolation of the lower $q$ values on the half mesh imply
+\begin{equation}
+ \langle K_x\rangle_i\ \ge\
+ \sum_{a,b}W_aW_b
+   \left(q_{\rm lin}(u_c-2m_a-2m_b)-\delta^2-4/M^2\right).
+ \label{blocks}
+\end{equation}
+Indeed the variance costs $\delta^2/6+4/M^2$, interpolation costs
+at most $\delta^2/8$, and the upward rounding of the means only
+lowers the argument. Zero-mass blocks are skipped.
+
+\subsection{Reproduction and checks}
+
+The code evaluates \eqref{grid} to $30$ and stores $q$ intervals
+on the half mesh $1/(2N)$ at scales $S_*$ and $B_*$, rounding
+outwards. For the $U_0$ cell bound and the denominator of the
+positive square it uses the finer scale. For the trial integrals it
+uses the coarser scale, with the sums just described: \texttt{hh}
+uses upper endpoints, \texttt{jj} and \texttt{kk} use lower
+endpoints, and \texttt{vv} uses the bound with $e_j$.
+In \eqref{blocks} the linear interpolant is rounded down. The
+subtraction of $4D_x$, which is independent of $u$, uses its
+downward-rounded magnitude. Products in endpoint propagation
+are accumulated with the factor $N^2$ still present. For example,
+an upper bound $b_i/S_*$ for \eqref{cellmean} is subtracted as
+$(2i+2N+1)b_i$ at scale $S_*N^2$. All divisions used for
+enclosures are on nonnegative integers, with floors and ceilings
+in the indicated directions.
+
+For a check on integer sizes, the fine mesh computation checks
+$r_j j^2\le26\cdot10^{18}R^2$ as it goes. With $R=200000$
+this keeps the numerators in \eqref{grid} below $1.3\cdot10^{37}$.
+The trial checks $B_*x_j\le B_*/25$ and
+$\sum B_*x_j\le NB_*/40$. Thus even after the scale conversion
+$S_*/B_*=100$ the diagonal sum has magnitude below
+$9\cdot10^{36}$ and the block sum below $2\cdot10^{36}$.
+The remaining accumulations are smaller. Wide products are taken
+in signed 128-bit arithmetic. The following commands use Python~3
+and a C++17 compiler with \texttt{\_\_int128} support; keep assertions
+enabled.
+\begin{verbatim}
+python3 RConstant.py
+g++ -O3 -std=c++17 -ftrapv Dual.cpp -o Dual
+./Dual
+\end{verbatim}
+As independent checks on the computation, the intervals for $q(4)$
+and $q(29)$, in units of $10^{-12}$, are respectively
+\[
+ [13819290222028,13819290222110],\qquad
+ [25377751640472,25377751689480].
+\]
+The following entries are integers, not decimal approximations.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Round & first $i$ with $f_i>0$ & $10^{12}f_{4210}$ & $10^{12}f_{4211}$\\
+\midrule
+0 &4422&0&0\\
+3 &4217&0&0\\
+5 &4211&0&11127044\\
+7 &4210&11764659&60272883\\
+8 &4210&18036241&66541487\\
+9 &4210&20701024&69205005\\
+10&4210&21828000&70331446\\
+\bottomrule
+\end{tabular}
+\end{center}
+At every stage only the previous lower bound was used on single
+hits. All error constants are fixed after these eleven rounds.
+At $u_{4210}=\csieve$, this proves a lower bound
+$21828000/10^{12}>\rhosieve$ in units $AXV(z)$, as required
+for Theorem~\ref{main}.\hfill$\square$
+
